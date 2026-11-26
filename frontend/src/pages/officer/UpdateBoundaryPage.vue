@@ -157,7 +157,7 @@ async function save(accept = false) {
     </div>
 
     <div v-if="parcel" class="footer-bar">
-      <span class="left"><Icon name="info" :size="16" />Saving keeps the old boundary in history and updates the quadtree in the same transaction.</span>
+      <span class="left"><Icon name="info" :size="16" />Saving keeps the old boundary in the parcel's history.</span>
       <RouterLink class="btn btn-ghost" :to="`/officer/parcels/${id}`">Cancel</RouterLink>
       <button class="btn btn-primary" :disabled="saving || !check || !check.report.ok && !check.report.overlaps.length" @click="save(false)">
         <Icon name="check" :size="16" />{{ saving ? 'Saving…' : 'Save new boundary' }}</button>

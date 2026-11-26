@@ -1,4 +1,4 @@
-"""Exact geometry checks on quadtree candidates: ray casting, segment intersection and distances (UTM metres)."""
+"""Exact geometry checks on spatial-index candidates: ray casting, segment intersection and distances (UTM metres)."""
 import math
 
 Point = tuple[float, float]

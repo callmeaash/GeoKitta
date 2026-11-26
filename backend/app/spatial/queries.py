@@ -41,7 +41,7 @@ def identify(index: Index, p: Point, tolerance: float = 1.5) -> int | None:
 def in_box(index: Index, box: Box) -> list[int]:
     """Parcels that touch a rectangle."""
     boxes = index.candidates(box)
-    # a parcel whose box lies inside the rectangle is inside it; only parcels on the rectangle's edge need the exact test
+    # a parcel whose box lies inside the rectangle is inside it; only parcels on its edge need the exact test
     inside, edge = [], []
     for pid, b in boxes.items():
         (inside if box[0] <= b[0] and box[1] <= b[1] and b[2] <= box[2] and b[3] <= box[3] else edge).append(pid)

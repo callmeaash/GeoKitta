@@ -15,8 +15,8 @@ OWNER_WORDS = ("owner", "lin", "share", "citizenship", "full_name")
 def client():
     try:
         with engine.connect() as c:
-            if not c.execute(text("SELECT EXISTS (SELECT 1 FROM parcel_quadkeys)")).scalar():
-                pytest.skip("quadtree is empty")
+            if not c.execute(text("SELECT EXISTS (SELECT 1 FROM parcels WHERE status = 'active')")).scalar():
+                pytest.skip("no parcels")
     except OperationalError:
         pytest.skip("database not reachable")
     with TestClient(app) as c:
@@ -37,7 +37,7 @@ def test_identify_and_details(client):
     r = client.get("/api/parcels/at", params={"lat": ASAN[1], "lng": ASAN[0]})
     assert r.status_code == 200
     body = r.json()
-    assert body["parcel"] and body["stats"]["rows_read"] < 200
+    assert body["parcel"] and body["stats"]["candidates"] < 50
     d = client.get(f"/api/parcels/{body['parcel']['id']}").json()
     assert d["pin"] == body["parcel"]["pin"] and d["geometry"]["type"] == "Polygon"
     assert abs(d["boundary_area_m2"] - d["area_m2"]) < d["area_m2"] * 0.2

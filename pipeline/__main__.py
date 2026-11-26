@@ -112,12 +112,7 @@ def main(argv=None) -> int:
         return 1
     log.info("loaded: %s (%.0f s)", counts, time.perf_counter() - t0)
 
-    # the backend owns the spatial index; rebuild it so lookups see the new parcels
-    log.info("building the linear quadtree")
-    backend = settings.PROJECT_DIR / "backend"
-    if subprocess.run([sys.executable, "-m", "app.spatial.reindex"], cwd=backend).returncode != 0:
-        log.error("quadtree build failed; run it again with: cd backend; python -m app.spatial.reindex")
-        return 1
+    backend = settings.PROJECT_DIR / "backend"  # PostgreSQL keeps the GiST spatial index up to date by itself
     log.info("validating every parcel (overlaps, slivers, area mismatches) into parcel_issues")
     if subprocess.run([sys.executable, "-m", "app.scan"], cwd=backend).returncode != 0:
         log.error("validation scan failed; run it again with: cd backend; python -m app.scan")

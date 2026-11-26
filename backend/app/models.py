@@ -1,4 +1,4 @@
-"""Database schema: 14 tables. No GiST indexes; parcel_quadkeys is the spatial index."""
+"""Database schema: 13 tables. Parcels are found by location through a PostGIS GiST index."""
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -6,9 +6,9 @@ from geoalchemy2 import Geometry
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Computed,
     Date,
     DateTime,
-    Double,
     ForeignKey,
     Index,
     Integer,
@@ -143,6 +143,10 @@ class Parcel(Base):
         Geometry("POLYGON", srid=SRID, spatial_index=False), nullable=False,
         comment="single polygon, EPSG:4326; must be valid",
     )
+    boundary_utm = mapped_column(
+        Geometry("POLYGON", srid=32645, spatial_index=False), Computed("ST_Transform(boundary, 32645)", persisted=True),
+        comment="boundary in UTM 45N metres, for the spatial index",
+    )
     geometry_source: Mapped[str] = mapped_column(String(20), server_default=text("'field_survey'"))
     accuracy_m: Mapped[Decimal | None] = mapped_column(Numeric(6, 3))
     created_at: Mapped[datetime] = created_at()
@@ -164,24 +168,9 @@ class Parcel(Base):
     )
 
 
-class ParcelQuadkey(Base):
-    """Linear quadtree entry: 1-4 rows per parcel. Box in UTM 45N metres; collation "C" for prefix ranges."""
-
-    __tablename__ = "parcel_quadkeys"
-
-    parcel_id: Mapped[int] = mapped_column(ForeignKey("parcels.id", ondelete="CASCADE"), primary_key=True)
-    quadkey: Mapped[str] = mapped_column(
-        String(24, collation="C"), primary_key=True, index=True, comment="quadrant digits 0-3 from the root"
-    )
-    min_x: Mapped[float] = mapped_column(Double, comment="UTM 45N metres")
-    min_y: Mapped[float] = mapped_column(Double)
-    max_x: Mapped[float] = mapped_column(Double)
-    max_y: Mapped[float] = mapped_column(Double)
-
-    __table_args__ = (
-        CheckConstraint("quadkey ~ '^[0-3]*$'", name="quadkey_digits"),
-        CheckConstraint("min_x <= max_x AND min_y <= max_y", name="bbox_order"),
-    )
+# The spatial index: each active parcel's boundary in UTM metres, so lookups can stay in metres.
+Index("ix_parcels_boundary_utm", Parcel.boundary_utm, postgresql_using="gist",
+      postgresql_where=Parcel.status == "active")
 
 
 class ParcelGeometryHistory(Base):

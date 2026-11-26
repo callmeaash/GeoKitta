@@ -1,24 +1,6 @@
-import random
-
-from app.spatial import quadkey as qk
 from app.spatial.features import Feature, FeatureIndex, Rule, base_name
-from app.spatial.geometry import boxes_touch
-from app.spatial.memory import MemoryQuadtree
 
-X, Y = qk.ROOT_X + 5000, qk.ROOT_Y + 5000
-
-
-def test_memory_quadtree_matches_brute_force():
-    rng = random.Random(11)
-    items = []
-    for i in range(800):
-        x, y = X + rng.uniform(0, 2000), Y + rng.uniform(0, 2000)
-        items.append((i, (x, y, x + rng.uniform(0, 150), y + rng.uniform(0, 40))))
-    tree = MemoryQuadtree(items)
-    for _ in range(200):
-        x, y = X + rng.uniform(-100, 2100), Y + rng.uniform(-100, 2100)
-        box = (x, y, x + rng.uniform(0, 300), y + rng.uniform(0, 300))
-        assert tree.search(box) == sorted(i for i, b in items if boxes_touch(b, box))
+X, Y = 333_400.0, 3_064_600.0  # a spot inside Kathmandu, UTM 45N metres
 
 
 def test_base_name_matches_osm_variants():

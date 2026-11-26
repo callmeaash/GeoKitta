@@ -1,4 +1,4 @@
-"""Parcel validation on save: valid polygon, overlaps (quadtree + exact check), area mismatch and slivers."""
+"""Parcel validation on save: valid polygon, overlaps (spatial index + exact check), area mismatch and slivers."""
 import json
 import math
 from dataclasses import asdict, dataclass, field
@@ -7,7 +7,7 @@ from sqlalchemy import Connection, text
 from sqlalchemy.orm import Session
 
 from app.spatial.geometry import Point, Polygon, box_of, interiors_overlap, perimeter, polygon_area, ring_problem
-from app.spatial.index import QuadtreeIndex
+from app.spatial.index import SpatialIndex
 from app.spatial.projection import to_utm, to_wgs
 
 AREA_TOLERANCE = 0.05  # boundary area may differ from the registered area by 5%; the planted mismatches are 8-20%
@@ -45,7 +45,7 @@ class Report:
     overlaps: list[Overlap] = field(default_factory=list)
     area_m2: float = 0.0
     perimeter_m: float = 0.0
-    candidates: int = 0  # parcels the quadtree returned for the overlap check
+    candidates: int = 0  # parcels the spatial index returned for the overlap check
 
     @property
     def ok(self) -> bool:
@@ -133,8 +133,8 @@ def overlap_areas(db: Session | Connection, polygon: Polygon, ids: list[int]) ->
 
 
 def find_overlaps(db: Session | Connection, polygon: Polygon, exclude: set[int]) -> tuple[list[Overlap], int]:
-    """Active parcels sharing area with the polygon: quadtree candidates, then the hand-written exact test."""
-    index = QuadtreeIndex(db)
+    """Active parcels sharing area with the polygon: spatial index candidates, then the hand-written exact test."""
+    index = SpatialIndex(db)
     boxes = index.candidates(box_of(polygon[0]))
     ids = [pid for pid in boxes if pid not in exclude]
     hits = [pid for pid, other in index.polygons(ids).items() if interiors_overlap(polygon, other)]

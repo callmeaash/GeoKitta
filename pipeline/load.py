@@ -14,7 +14,7 @@ from pipeline.transform import Prepared
 log = logging.getLogger(__name__)
 
 # Synthetic data the pipeline replaces with --reset (officers and setback_rules are kept)
-DATA_TABLES = ["parcel_quadkeys", "parcel_issues", "parcel_geometry_history", "parcel_lineage", "rokka",
+DATA_TABLES = ["parcel_issues", "parcel_geometry_history", "parcel_lineage", "rokka",
                "parcel_ownership", "transactions", "owners", "parcels", "places", "features", "audit_log"]
 SERIAL_TABLES = ["features", "places", "parcels", "owners", "transactions", "parcel_ownership",
                  "parcel_geometry_history", "rokka", "audit_log"]

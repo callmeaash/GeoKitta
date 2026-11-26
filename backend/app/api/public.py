@@ -15,7 +15,7 @@ from app.schemas import (BufferRequest, FeatureOut, IdentifyResult, LookupStats,
 from app.search.gazetteer import Gazetteer
 from app.spatial.features import FeatureIndex, load_rules
 from app.spatial.geometry import polygon_area
-from app.spatial.index import QuadtreeIndex, load_polygons
+from app.spatial.index import SpatialIndex, load_polygons
 from app.spatial.projection import to_utm, zone_geojson
 from app.spatial.queries import identify, in_box, near
 
@@ -53,7 +53,7 @@ def _box(west: float, south: float, east: float, north: float) -> tuple[float, f
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def _stats(index: QuadtreeIndex, t0: float) -> LookupStats:
+def _stats(index: SpatialIndex, t0: float) -> LookupStats:
     return LookupStats(**{k: index.stats.get(k, 0) for k in ("cells", "rows_read", "candidates", "checked")},
                        ms=round((time.perf_counter() - t0) * 1000, 2))
 
@@ -88,12 +88,12 @@ def _outlines(db: Session, ids: list[int], stats: LookupStats) -> str:
 
 @router.get("/parcels/in-view")
 def parcels_in_view(west: float, south: float, east: float, north: float, db: Session = Depends(get_session)):
-    """GeoJSON outlines of the parcels in the map view, found through the linear quadtree."""
+    """GeoJSON outlines of the parcels in the map view, found through the spatial index."""
     t0 = time.perf_counter()
     box = _box(west, south, east, north)
     if (box[2] - box[0]) * (box[3] - box[1]) / 1e6 > MAX_VIEW_KM2:
         return {"type": "FeatureCollection", "features": [], "too_many": True, "stats": LookupStats().model_dump()}
-    index = QuadtreeIndex(db)
+    index = SpatialIndex(db)
     ids = list(index.candidates(box))
     stats = _stats(index, t0)
     if len(ids) > MAX_VIEW_PARCELS:
@@ -111,9 +111,9 @@ def parcel_outlines(req: OutlinesRequest, db: Session = Depends(get_session)):
 @router.get("/parcels/at", response_model=IdentifyResult)
 def parcel_at(lat: float, lng: float, tolerance: float = Query(1.5, ge=0, le=25),
               db: Session = Depends(get_session)):
-    """The parcel under a clicked point: linear quadtree candidates, then ray casting."""
+    """The parcel under a clicked point: spatial index candidates, then ray casting."""
     t0 = time.perf_counter()
-    index = QuadtreeIndex(db)
+    index = SpatialIndex(db)
     pid = identify(index, to_utm(lng, lat), tolerance)
     stats = _stats(index, t0)
     found = _summaries(db, [pid]) if pid is not None else []
@@ -181,7 +181,7 @@ def parcel_details(parcel_id: int, db: Session = Depends(get_session)):
 def select_parcels(req: SelectRequest, db: Session = Depends(get_session)):
     """Parcels touching a rectangle, or crossed by a line."""
     t0 = time.perf_counter()
-    index = QuadtreeIndex(db)
+    index = SpatialIndex(db)
     if req.box is not None:
         ids = in_box(index, _box(*req.box))
     else:
@@ -206,7 +206,7 @@ def buffer_parcels(req: BufferRequest, db: Session = Depends(get_session)):
         lines = [([to_utm(*req.point)], req.distance_m)]
     else:
         lines = [([to_utm(*p) for p in req.line], req.distance_m)]
-    index = QuadtreeIndex(db)
+    index = SpatialIndex(db)
     ids = near(index, lines)
     stats = _stats(index, t0)
     return _parcel_list(db, ids, stats, zone=zone_geojson(lines))

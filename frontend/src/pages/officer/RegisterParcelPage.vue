@@ -171,7 +171,7 @@ async function save(accept = false) {
     </div>
 
     <div class="footer-bar">
-      <span class="left"><Icon name="info" :size="16" />Saving creates a registration case, the ownership records and the quadtree entry in one step.</span>
+      <span class="left"><Icon name="info" :size="16" />Saving creates the parcel, its registration case and the ownership records in one step.</span>
       <RouterLink class="btn btn-ghost" to="/officer">Cancel</RouterLink>
       <button class="btn btn-primary" :disabled="saving || !check?.report.ok && !check?.report.overlaps.length" @click="save(false)">
         <Icon name="check" :size="16" />{{ saving ? 'Saving…' : 'Register parcel' }}</button>

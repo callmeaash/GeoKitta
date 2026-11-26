@@ -6,21 +6,26 @@ import time
 from sqlalchemy import Connection, text
 
 from app.db import engine
-from app.spatial.geometry import box_of, interiors_overlap, perimeter, polygon_area, ring_problem
-from app.spatial.memory import MemoryQuadtree
+from app.spatial.geometry import interiors_overlap, perimeter, polygon_area, ring_problem
 from app.spatial.projection import polygons_from_geojson
 from app.validation import MIN_OVERLAP_M2, PASS, check_area, check_shape
 
 
 def find_issues(conn: Connection, progress=None) -> tuple[list[dict], dict]:
-    """Issue rows for every active parcel; overlap pairs come from the in-memory quadtree plus the exact test."""
+    """Issue rows for every active parcel; overlap pairs come from the spatial index plus the exact test."""
     rows = conn.execute(text("SELECT id, registered_area, ST_AsGeoJSON(boundary) FROM parcels "
                              "WHERE status = 'active' ORDER BY id")).all()
     ids = [r[0] for r in rows]
     polygons = dict(zip(ids, polygons_from_geojson([r[2] for r in rows])))
     registered = {r[0]: float(r[1]) for r in rows}
-    boxes = {pid: box_of(p[0]) for pid, p in polygons.items()}
-    tree = MemoryQuadtree(list(boxes.items()))
+    neighbours: dict[int, list[int]] = {}
+    for a, b in conn.execute(text("""
+        SELECT a.id, b.id FROM parcels a
+        JOIN parcels b ON b.status = 'active' AND b.id > a.id
+                      AND b.boundary_utm && a.boundary_utm
+        WHERE a.status = 'active'
+    """)):  # pairs whose bounding boxes touch, each pair once, through the GiST index
+        neighbours.setdefault(a, []).append(b)
 
     issues, pairs, compared = [], [], 0
     for n, pid in enumerate(ids, start=1):
@@ -38,11 +43,10 @@ def find_issues(conn: Connection, progress=None) -> tuple[list[dict], dict]:
                            "mean_width_m": round(2 * area / perim, 2)}
                 issues.append({"parcel_id": pid, "issue_type": issue_type, "severity": "warning", "other": None,
                                "details": details})
-        for other in tree.search(boxes[pid]):
-            if other > pid:  # each pair once
-                compared += 1
-                if interiors_overlap(poly, polygons[other]):
-                    pairs.append((pid, other))
+        for other in neighbours.get(pid, ()):
+            compared += 1
+            if interiors_overlap(poly, polygons[other]):
+                pairs.append((pid, other))
         if progress and n % 20000 == 0:
             progress(n, len(ids))
 

@@ -5,7 +5,7 @@ from sqlalchemy import CheckConstraint
 from app.models import Base
 
 TABLES = {
-    "parcels", "parcel_quadkeys", "parcel_geometry_history", "parcel_lineage", "parcel_issues",
+    "parcels", "parcel_geometry_history", "parcel_lineage", "parcel_issues",
     "owners", "parcel_ownership", "transactions", "rokka",
     "officers", "audit_log",
     "places", "features", "setback_rules",
@@ -17,18 +17,19 @@ def checks(table_name: str) -> set[str]:
     return {c.name for c in table.constraints if isinstance(c, CheckConstraint)}
 
 
-def test_has_exactly_the_14_tables():
+def test_has_exactly_the_13_tables():
     assert set(Base.metadata.tables) == TABLES
 
 
-def test_no_gist_spatial_indexes():
-    # The linear quadtree is the project's spatial index; geometry columns must not get GiST indexes.
+def test_parcels_have_one_gist_index_in_utm():
+    # Geometry columns get no automatic index; parcels get one GiST index on the boundary in UTM metres.
+    gist = []
     for table in Base.metadata.tables.values():
         for column in table.columns:
             if isinstance(column.type, Geometry):
                 assert column.type.spatial_index is False, f"{table.name}.{column.name}"
-        for index in table.indexes:
-            assert index.dialect_options["postgresql"].get("using") != "gist", index.name
+        gist += [ix.name for ix in table.indexes if ix.dialect_options["postgresql"].get("using") == "gist"]
+    assert gist == ["ix_parcels_boundary_utm"]
 
 
 def test_geometry_types_and_srid():
@@ -42,12 +43,6 @@ def test_geometry_types_and_srid():
         col_type = Base.metadata.tables[table].c[column].type
         assert col_type.geometry_type == geometry_type
         assert col_type.srid == 4326
-
-
-def test_quadkey_uses_c_collation_and_is_indexed():
-    table = Base.metadata.tables["parcel_quadkeys"]
-    assert table.c.quadkey.type.collation == "C"
-    assert any(list(ix.columns) == [table.c.quadkey] for ix in table.indexes)
 
 
 def test_parcel_rules_are_enforced_in_the_database():

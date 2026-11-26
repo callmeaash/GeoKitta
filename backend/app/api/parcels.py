@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.auth import Officer, current_officer
 from app.db import get_session
 from app.spatial.geometry import Polygon, box_of, expand, interiors_overlap, polygon_area, within_polygon
-from app.spatial.index import QuadtreeIndex, index_parcel, load_polygons, unindex_parcel
+from app.spatial.index import SpatialIndex, load_polygons
 from app.validation import (FAIL, PASS, WARN, Check, InputError, Report, check_area, polygon_from_points, to_ewkt,
                             to_geojson, validate)
 
@@ -115,7 +115,7 @@ def _next_kitta(db: Session, ward: int, sheet: str) -> int:
 
 def _suggest(db: Session, polygon: Polygon) -> dict:
     """Ward and map sheet of the nearest parcels (within 50 m), and the next free kitta number on that sheet."""
-    ids = list(QuadtreeIndex(db).candidates(expand(box_of(polygon[0]), 50)))
+    ids = list(SpatialIndex(db).candidates(expand(box_of(polygon[0]), 50)))
     rows = db.execute(text("SELECT ward_no, map_sheet_code FROM parcels WHERE id = ANY(:i)"), {"i": ids}).all()
     if not rows:
         return {"ward": None, "map_sheet": None, "kitta": None}
@@ -179,7 +179,6 @@ def _insert_parcel(db: Session, polygon: Polygon, ward: int, sheet: str, kitta: 
         VALUES (:pin, :d, :m, :w, :s, :k, :pt, :lu, :a, 'active', ST_GeomFromEWKT(:g), :src, :acc) RETURNING id
     """), {"pin": pin, "d": DISTRICT, "m": MUNICIPALITY, "w": ward, "s": sheet, "k": kitta, "pt": parcel_type,
            "lu": land_use, "a": round(area, 2), "g": to_ewkt(polygon), "src": source, "acc": accuracy}).scalar()
-    index_parcel(db, pid, polygon)  # the linear quadtree changes in the same transaction
     return pid, pin
 
 
@@ -332,7 +331,6 @@ def update_boundary(parcel_id: int, req: BoundaryRequest, db: Session = Depends(
                     "accuracy_m = :acc, updated_at = now() WHERE id = :id"),
                {"g": to_ewkt(polygon), "a": round(registered, 2), "s": req.geometry_source, "acc": req.accuracy_m,
                 "id": parcel_id})
-    index_parcel(db, parcel_id, polygon)  # replaces the old quadkeys in the same transaction
     issues = _record_issues(db, parcel_id, report)
     _audit(db, officer, "boundary_updated", parcel_id, tid,
            {"pin": row[1], "case_id": case_id, "old_area_m2": round(polygon_area(old), 2),
@@ -376,7 +374,7 @@ def _check_split(db: Session, parent_id: int, req: SplitRequest) -> tuple[list[P
     hits = sorted({o.kitta for r in reports for o in r.overlaps})
     checks.append(Check("neighbours", FAIL if hits else PASS,
                         "Children overlap neighbouring parcels" if hits else "No overlap with neighbouring parcels",
-                        f"Kitta {', '.join(map(str, hits))}." if hits else "Checked with the linear quadtree."))
+                        f"Kitta {', '.join(map(str, hits))}." if hits else "Checked against the neighbouring parcels."))
     return children, reports, checks
 
 
@@ -404,7 +402,6 @@ def split(parcel_id: int, req: SplitRequest, db: Session = Depends(get_session),
                              "WHERE parcel_id = :p AND valid_to IS NULL"), {"p": parcel_id}).all()
     tid, case_id = _new_transaction(db, officer, "split", parcel_id, req.deed_ref, req.remarks)
     db.execute(text("UPDATE parcels SET status = 'retired', updated_at = now() WHERE id = :p"), {"p": parcel_id})
-    unindex_parcel(db, parcel_id)
     db.execute(text("UPDATE parcel_ownership SET valid_to = current_date, ended_txn_id = :t WHERE id = ANY(:i)"),
                {"t": tid, "i": [o[0] for o in owners]})
     kitta = _next_kitta(db, row[3], row[4])

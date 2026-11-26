@@ -85,7 +85,7 @@ function drawLabels() {
   })
 }
 
-/* ---------- Click to identify (linear quadtree on the server) ---------- */
+/* ---------- Click to identify (spatial index on the server) ---------- */
 
 async function identifyAt(latlng) {
   const tolerance = Math.min(25, Math.max(0.5, CLICK_PX * metresPerPixel(latlng.lat, map.getZoom())))

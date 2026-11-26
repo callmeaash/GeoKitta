@@ -1,1 +1,1 @@
-"""Linear quadtree spatial index and exact geometry checks (hand-written)."""
+"""Spatial index access (PostGIS GiST) and hand-written exact geometry checks."""

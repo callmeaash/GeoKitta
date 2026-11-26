@@ -2,7 +2,7 @@
 
 Cadastral (land parcel) information system covering all 32 wards of Kathmandu Metropolitan City. BCA 6th-semester project.
 
-The public can search parcels, view them on a map and check road and river setbacks. Land officers register parcels from survey coordinates, update boundaries, split parcels (kitta kaat), record ownership transfers and review geometry issues. The spatial index is a hand-written **linear quadtree** stored in PostgreSQL; name search uses a hand-written **Levenshtein** fuzzy match.
+The public can search parcels, view them on a map and check road and river setbacks. Land officers register parcels from survey coordinates, update boundaries, split parcels (kitta kaat), record ownership transfers and review geometry issues. Parcels are found by location through a PostGIS GiST spatial index; name search uses a hand-written **Levenshtein** fuzzy match.
 
 > All parcel, owner and transaction data is synthetic. This is an academic demonstration, not an official land record system.
 
@@ -74,7 +74,7 @@ Admins can also create, disable and reset officer accounts under Admin → Offic
 
 ### Parcel workflows
 
-Officers register parcels, update boundaries and split parcels (kitta kaat) from survey coordinates: typed, pasted, or uploaded as CSV (`point,easting,northing`) or GeoJSON. Boundaries are never drawn with the mouse. Every save is validated: a valid polygon, no overlap with neighbours (linear quadtree plus an exact test), area against the registered area, and a sliver check. Each save is recorded as a case with history, lineage, ownership and an audit log entry. Officers also record ownership transfers by deed (blocked while a rokka is active), place and release rokka, read each parcel's full history, and review the issues found by validation. The pipeline writes sample survey files to `data\generated\survey\` for all three workflows.
+Officers register parcels, update boundaries and split parcels (kitta kaat) from survey coordinates: typed, pasted, or uploaded as CSV (`point,easting,northing`) or GeoJSON. Boundaries are never drawn with the mouse. Every save is validated: a valid polygon, no overlap with neighbours (spatial index plus an exact test), area against the registered area, and a sliver check. Each save is recorded as a case with history, lineage, ownership and an audit log entry. Officers also record ownership transfers by deed (blocked while a rokka is active), place and release rokka, read each parcel's full history, and review the issues found by validation. The pipeline writes sample survey files to `data\generated\survey\` for all three workflows.
 
 To validate every parcel and record problems for review (the pipeline also runs this):
 
@@ -102,16 +102,11 @@ cd ..
 .venv\Scripts\python -m pipeline --wards 1 --dry-run   # generate and validate only
 ```
 
-The first run clips the extract to KMC and saves a snapshot in `data\raw\`; later runs reuse it. After loading, the pipeline builds the linear quadtree (`parcel_quadkeys`). The answer key for the planted data defects and sample survey coordinate files are written to `data\generated\`. OpenStreetMap data © OpenStreetMap contributors, ODbL.
+The first run clips the extract to KMC and saves a snapshot in `data\raw\`; later runs reuse it. PostgreSQL keeps the spatial index up to date by itself, so loading needs no extra step. The answer key for the planted data defects and sample survey coordinate files are written to `data\generated\`. OpenStreetMap data © OpenStreetMap contributors, ODbL.
 
-## Linear quadtree
+## Spatial index
 
-The spatial index lives in `backend/app/spatial/`. Each parcel is stored under the 1-4 quadrants at its own size level, so a click reads about a dozen index rows instead of every parcel.
-
-```
-cd backend
-..\.venv\Scripts\python -m app.spatial.reindex    # rebuild the index for all active parcels
-```
+Each parcel's boundary is stored twice: in lat/lng (`boundary`, EPSG:4326) and in UTM 45N metres (`boundary_utm`, a column PostgreSQL computes on every insert and update). A PostGIS GiST index on `boundary_utm` finds the candidate parcels for a click, a selection or a buffer; `backend/app/spatial/` then checks their exact shapes. A click takes about 3 ms, a 300 m selection about 20 ms and a 2 km selection about 0.2 s.
 
 ## Evaluation
 
@@ -123,7 +118,6 @@ Each command writes its results to `data/evaluation/` (run from `backend/`):
 ```
 
 Results on the full city (148,169 parcels):
-- **Quadtree:** a click reads about 14 index rows and takes about 5 ms; the tests check its results against a check of every parcel.
 - **Owner search:** all 200 planted near-duplicates were flagged, and 1 of 500 distinct owners was flagged.
 - **Place search:** 294 of 300 misspelled places were found, and 0 of 300 random strings returned a result.
 - **Validation:** every planted defect was caught: 12/12 overlaps, 1/1 plus-sign cross, 10/10 slivers and 25/25 area mismatches.
@@ -132,7 +126,7 @@ Results on the full city (148,169 parcels):
 
 1. **Reset the data** after rehearsals: `.venv\Scripts\python -m pipeline --reset`, from the project root.
    - It regenerates the same synthetic data from the fixed seed and keeps officer accounts and setback rules.
-   - It takes about 15 minutes, including the quadtree rebuild and the issue scan.
+   - It takes about 15 minutes, including the issue scan.
    - Restart the backend afterwards, because it caches the owner and place indexes.
 2. **Public:**
    - search "baluwatr" and get Baluwatar;

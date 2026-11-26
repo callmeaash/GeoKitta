@@ -1,4 +1,4 @@
-"""Roads, rivers and power lines in UTM metres, indexed with the in-memory quadtree; setback zones around them."""
+"""Roads, rivers and power lines in UTM metres, held in memory in short pieces; setback zones around them."""
 import math
 from dataclasses import dataclass
 
@@ -7,10 +7,9 @@ from sqlalchemy.orm import Session
 
 from app.spatial.geometry import (Box, Point, Polygon, box_of, boxes_touch, chunk_line, expand, line_distance,
                                   point_segment_distance, within_distance)
-from app.spatial.memory import MemoryQuadtree
 from app.spatial.projection import line_from_geojson
 
-PIECE_M = 100.0  # long lines are indexed in pieces of about this length
+PIECE_M = 100.0  # long lines are kept in pieces of about this length, so only nearby pieces are measured
 _SUFFIXES = {"river", "khola", "nadi", "stream", "road", "marg", "sadak", "highway"}
 
 
@@ -69,7 +68,6 @@ class FeatureIndex:
         for f in features:
             for part in chunk_line(f.line, PIECE_M):
                 self._pieces.append((f.id, part, box_of(part)))
-        self._tree = MemoryQuadtree([(i, p[2]) for i, p in enumerate(self._pieces)])
         self._max_half_width = max(((f.width or 0) / 2 for f in features), default=0.0)
 
     @classmethod
@@ -84,8 +82,10 @@ class FeatureIndex:
     def nearest(self, p: Point, types: set[str] | None, max_distance: float) -> tuple[Feature, float] | None:
         """Closest feature (of the given types) to a point, within max_distance of its centre line."""
         best = None
-        for i in self._tree.search(expand((p[0], p[1], p[0], p[1]), max_distance)):
-            fid, part, _ = self._pieces[i]
+        reach = expand((p[0], p[1], p[0], p[1]), max_distance)
+        for fid, part, box in self._pieces:
+            if not boxes_touch(box, reach):
+                continue
             feature = self.features[fid]
             if types and feature.type not in types:
                 continue
@@ -110,8 +110,10 @@ class FeatureIndex:
         pbox = box_of(polygon[0])
         reach = max(r.distance for r in governing.values()) + self._max_half_width
         closest: dict[int, float] = {}
-        for i in self._tree.search(expand(pbox, reach)):
-            fid, part, box = self._pieces[i]
+        area = expand(pbox, reach)
+        for fid, part, box in self._pieces:
+            if not boxes_touch(box, area):
+                continue
             feature = self.features[fid]
             rule = governing.get(feature.type)
             if rule is None or not boxes_touch(expand(box, rule.zone(feature)), pbox):

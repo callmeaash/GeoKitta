@@ -10,7 +10,7 @@ export const store = reactive({
   details: null,
   detailsLoading: false,
   detailsError: null,
-  identifyStats: null, // how the quadtree found the clicked parcel
+  identifyStats: null, // how the spatial index found the clicked parcel
 
   layers: { base: 'light', parcels: true, labels: true, zones: true },
 
