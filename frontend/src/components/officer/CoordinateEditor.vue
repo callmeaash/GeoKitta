@@ -6,6 +6,7 @@ import Icon from '../Icon.vue'
 /** Survey corners as [[x, y], ...] in the chosen system; typed, pasted or uploaded, never drawn. */
 const points = defineModel('points', { type: Array, required: true })
 const crs = defineModel('crs', { type: String, default: 'utm' })
+const props = defineProps({ line: { type: Boolean, default: false } }) // a dividing line instead of a boundary
 const error = ref('')
 const pasting = ref(false)
 const pasteText = ref('')
@@ -30,7 +31,7 @@ function load(result) {
 }
 function applyPaste() {
   try {
-    load(parseTable(pasteText.value))
+    load(parseTable(pasteText.value, props.line))
     pasting.value = false
     pasteText.value = ''
   } catch (e) {
@@ -40,7 +41,7 @@ function applyPaste() {
 async function readFile(file) {
   if (!file) return
   try {
-    load(await parseFile(file))
+    load(await parseFile(file, props.line))
   } catch (e) {
     error.value = `${file.name}: ${e.message}`
   }
@@ -84,7 +85,7 @@ function onDrop(e) {
       <button class="btn btn-ghost btn-sm" type="button" @click="pasting = !pasting"><Icon name="clipboard" :size="14" />Paste rows</button>
       <button class="btn btn-ghost btn-sm" type="button" @click="fileInput.click()"><Icon name="upload" :size="14" />Upload CSV or GeoJSON</button>
       <input ref="fileInput" type="file" accept=".csv,.txt,.json,.geojson" hidden @change="readFile($event.target.files[0]); $event.target.value = ''">
-      <span class="hint" style="margin-left: auto">{{ points.length }} corners · the ring is closed automatically</span>
+      <span class="hint" style="margin-left: auto">{{ line ? `${points.length} points along the line, in order` : `${points.length} corners · the ring is closed automatically` }}</span>
     </div>
     <div v-if="pasting" class="field" style="margin-top: 12px">
       <label>Paste "easting, northing" rows (from a spreadsheet or total station export)</label>

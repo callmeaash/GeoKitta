@@ -13,6 +13,8 @@ from app.auth import Officer, current_officer
 from app.db import get_session
 from app.spatial.geometry import Polygon, box_of, expand, interiors_overlap, polygon_area, within_polygon
 from app.spatial.index import SpatialIndex, load_polygons
+from app.spatial.projection import to_utm, to_wgs
+from app.spatial.split import SplitError, split_polygon
 from app.validation import (FAIL, PASS, WARN, Check, InputError, Report, check_area, polygon_from_points, to_ewkt,
                             to_geojson, validate)
 
@@ -76,6 +78,15 @@ class Child(Coordinates):
 
 class SplitRequest(BaseModel):
     children: list[Child] = Field(min_length=2, max_length=10)
+    deed_ref: str | None = Field(None, max_length=40)
+    remarks: str | None = Field(None, max_length=500)
+
+
+class LineSplitRequest(BaseModel):
+    """Surveyed dividing lines (at least two points each); the new parcels are computed from them."""
+
+    lines: list[list[list[float]]] = Field(min_length=1, max_length=5)
+    crs: str = Field("utm", pattern="^(utm|wgs84)$")
     deed_ref: str | None = Field(None, max_length=40)
     remarks: str | None = Field(None, max_length=500)
 
@@ -386,6 +397,46 @@ def check_split(parcel_id: int, req: SplitRequest, db: Session = Depends(get_ses
     return {"ok": all(c.status != FAIL for c in checks), "checks": [c.__dict__ for c in checks],
             "children": [{"geometry": to_geojson(c), "area_m2": r.area_m2, "kitta": first + n, "report": r.as_dict()}
                          for n, (c, r) in enumerate(zip(children, reports))]}
+
+
+def _line_points(line: list[list[float]], crs: str, number: int):
+    """A dividing line in UTM metres, from UTM or lon/lat input."""
+    if not 2 <= len(line) <= 200:
+        raise HTTPException(422, f"dividing line {number} needs 2 to 200 points")
+    try:
+        pts = [(float(p[0]), float(p[1])) for p in line]
+    except (TypeError, ValueError, IndexError):
+        raise HTTPException(422, f"every point of dividing line {number} needs two numbers") from None
+    if crs == "wgs84":
+        if not all(-180 <= x <= 180 and -90 <= y <= 90 for x, y in pts):
+            raise HTTPException(422, "longitude/latitude out of range; are these UTM metres?")
+        return [to_utm(x, y) for x, y in pts]
+    if not all(100_000 <= x <= 900_000 and 0 <= y <= 10_000_000 for x, y in pts):
+        raise HTTPException(422, "easting/northing out of range for UTM 45N; are these longitude/latitude?")
+    return pts
+
+
+@router.post("/{parcel_id}/split/line/check")
+def check_split_by_line(parcel_id: int, req: LineSplitRequest, db: Session = Depends(get_session)):
+    """The new parcels made by cutting the parent along surveyed dividing lines, with the usual split checks."""
+    _active(db, parcel_id)
+    parent = load_polygons(db, [parcel_id])[parcel_id]
+    lines = [_line_points(line, req.crs, n) for n, line in enumerate(req.lines, start=1)]
+    try:
+        pieces = split_polygon(parent[0], lines)
+    except SplitError as e:
+        raise HTTPException(422, str(e)) from None
+    if len(pieces) > 10:
+        raise HTTPException(422, f"the lines make {len(pieces)} parcels; a split can create at most 10")
+    # corners as stored (lon/lat, 7 decimals), so the saved split is exactly what was checked
+    children = [Child(points=[[round(c, 7) for c in to_wgs(x, y)] for x, y in ring[:-1]], crs="wgs84")
+                for ring in pieces]
+    split_req = SplitRequest(children=children, deed_ref=req.deed_ref, remarks=req.remarks)
+    result = check_split(parcel_id, split_req, db)
+    for out, child in zip(result["children"], children):
+        out["points"] = child.points
+    result["lines"] = [{"type": "LineString", "coordinates": [list(to_wgs(x, y)) for x, y in line]} for line in lines]
+    return result
 
 
 @router.post("/{parcel_id}/split", status_code=201)

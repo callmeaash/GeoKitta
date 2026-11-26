@@ -11,9 +11,10 @@ const Y_NAMES = ['northing', 'north', 'y', 'n', 'lat', 'latitude']
 /**
  * Points from CSV or pasted text: "point,easting,northing" files from the pipeline or a total station,
  * or bare rows of two numbers (a leading point number is ignored). Lat/lng columns are swapped to lng, lat.
+ * A dividing line (line = true) needs 2 points and is never closed.
  * @returns {{ points: number[][], crs: string }}
  */
-export function parseTable(text) {
+export function parseTable(text, line = false) {
   const rows = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(/[,;\t ]+/))
   if (!rows.length) throw new Error('No rows found.')
   let xi = -1
@@ -32,12 +33,13 @@ export function parseTable(text) {
     if (pick.length < 2 || pick.some(v => !Number.isFinite(v))) throw new Error(`Row ${n + start + 1} is not two numbers.`)
     return pick
   })
-  if (points.length < 3) throw new Error('A boundary needs at least 3 corner points.')
-  return { points: dropClosing(points), crs: guessCrs(points) }
+  if (line && points.length < 2) throw new Error('A dividing line needs at least 2 points.')
+  if (!line && points.length < 3) throw new Error('A boundary needs at least 3 corner points.')
+  return { points: line ? points : dropClosing(points), crs: guessCrs(points) }
 }
 
-/** The outer ring of the first polygon in a GeoJSON file (always lon/lat). */
-export function parseGeoJSON(text) {
+/** The outer ring of the first polygon (or, for a dividing line, the first LineString) in a GeoJSON file. */
+export function parseGeoJSON(text, line = false) {
   let gj
   try {
     gj = JSON.parse(text)
@@ -45,6 +47,10 @@ export function parseGeoJSON(text) {
     throw new Error('The file is not valid JSON.')
   }
   const geom = gj.type === 'FeatureCollection' ? gj.features?.[0]?.geometry : gj.type === 'Feature' ? gj.geometry : gj
+  if (line) {
+    if (geom?.type !== 'LineString') throw new Error('Expected one LineString (the dividing line).')
+    return { points: geom.coordinates.map(p => [p[0], p[1]]), crs: 'wgs84' }
+  }
   if (geom?.type === 'MultiPolygon' && geom.coordinates.length === 1) return parseGeoJSON(JSON.stringify(
     { type: 'Polygon', coordinates: geom.coordinates[0] }))
   if (geom?.type !== 'Polygon') throw new Error('Expected one Polygon (a parcel is a single polygon).')
@@ -52,9 +58,9 @@ export function parseGeoJSON(text) {
 }
 
 /** Read a dropped or chosen file by its extension. */
-export async function parseFile(file) {
+export async function parseFile(file, line = false) {
   const text = await file.text()
-  return /\.(geo)?json$/i.test(file.name) ? parseGeoJSON(text) : parseTable(text)
+  return /\.(geo)?json$/i.test(file.name) ? parseGeoJSON(text, line) : parseTable(text, line)
 }
 
 /** The ring is closed by the server; a repeated first point at the end is removed here. */

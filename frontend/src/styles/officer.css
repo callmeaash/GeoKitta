@@ -261,6 +261,7 @@ details.sec .sec-body { padding: 0 14px 14px; }
 .tbl td.num, .tbl td .status { white-space: nowrap; }
 .modal-icon.red { background: var(--color-error-bg); color: var(--color-error); }
 .sw-childC { border: 2px solid #7C3AED; background: rgba(124, 58, 237, .2); }
+.sw-cut { border-top: 3px dotted #B91C1C; height: 0 !important; background: none; }
 .field input:not([type]), .field input[type="number"], .field input[type="date"] {
   height: 38px; width: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-md);
   padding: 0 12px; background: #fff; color: var(--color-heading);

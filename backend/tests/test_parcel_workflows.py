@@ -174,6 +174,32 @@ def test_split_retires_the_parent_and_creates_children(client):
     assert lineage == 2
 
 
+def test_split_by_a_dividing_line(client):
+    """The officer enters only the surveyed dividing line; the new parcels are computed and saved as a split."""
+    pid = client.get("/api/parcels/at", params={"lat": 27.7066, "lng": 85.3112}).json()["parcel"]["id"]
+    ring = client.get(f"/api/parcels/{pid}").json()["geometry"]["coordinates"][0]
+    xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+    mid = (min(xs) + max(xs)) / 2
+    line = [[mid, min(ys) - 0.0002], [mid + 0.00001, (min(ys) + max(ys)) / 2], [mid, max(ys) + 0.0002]]  # one bend
+    check = client.post(f"/api/officer/parcels/{pid}/split/line/check", json={"lines": [line], "crs": "wgs84"})
+    assert check.status_code == 200, check.text
+    body = check.json()
+    assert body["ok"], body["checks"]
+    assert len(body["children"]) == 2
+    whole = client.get(f"/api/parcels/{pid}").json()["boundary_area_m2"]
+    assert sum(c["area_m2"] for c in body["children"]) == pytest.approx(whole, rel=1e-3)
+
+    missing = [[max(xs) + 0.001, min(ys)], [max(xs) + 0.001, max(ys)]]  # beside the parcel, not across it
+    r = client.post(f"/api/officer/parcels/{pid}/split/line/check", json={"lines": [missing], "crs": "wgs84"})
+    assert r.status_code == 422 and "does not cut across" in r.json()["detail"]
+
+    kids = [{"points": c["points"], "crs": "wgs84"} for c in body["children"]]
+    r = client.post(f"/api/officer/parcels/{pid}/split", json={"children": kids})
+    assert r.status_code == 201, r.text
+    assert client.get(f"/api/parcels/{pid}").status_code == 404  # parent retired, children created
+    assert len(r.json()["children"]) == 2
+
+
 def test_parcel_routes_need_login(client):
     client.cookies.clear()
     assert client.post("/api/officer/parcels/check", json={"points": [[0, 0]] * 3}).status_code == 401
