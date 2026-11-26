@@ -4,7 +4,8 @@ defineProps({ stats: { type: Object, default: null } })
 
 <template>
   <p v-if="stats" class="stats-note" title="How the linear quadtree answered this query">
-    Linear quadtree: {{ stats.rows_read }} index rows read, {{ stats.checked || stats.candidates }} parcels checked
-    exactly, {{ stats.ms }} ms
+    Linear quadtree: {{ stats.rows_read.toLocaleString() }} index rows read,
+    {{ stats.candidates.toLocaleString() }} candidates, {{ stats.checked.toLocaleString() }} shape-checked,
+    {{ stats.ms }} ms
   </p>
 </template>

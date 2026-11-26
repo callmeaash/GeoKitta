@@ -43,10 +43,6 @@ onMounted(() => {
       </div>
     </header>
 
-    <div class="strip">
-      <Icon name="info" :size="14" />
-      <span><strong>Demonstration system</strong> — all parcel and owner data is synthetic</span>
-    </div>
 
     <div class="main">
       <ToolRail />

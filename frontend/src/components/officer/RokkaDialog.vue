@@ -54,7 +54,7 @@ async function submit() {
               <option value="bank">Bank</option><option value="court">Court</option><option value="ciaa">CIAA</option>
               <option value="government">Government office</option><option value="other">Other</option>
             </select></div>
-          <div class="field"><label for="rq-name">Name</label><input id="rq-name" v-model="form.requested_by_name" placeholder="e.g. Nilgiri Demo Bank"></div>
+          <div class="field"><label for="rq-name">Name</label><input id="rq-name" v-model="form.requested_by_name" placeholder="e.g. Nilgiri Bank"></div>
           <div class="field"><label for="rq-reason">Reason</label><input id="rq-reason" v-model="form.reason" placeholder="e.g. loan security"></div>
           <div class="field"><label for="rq-date">Start date</label><BsDateInput id="rq-date" v-model="form.date" :max="today" /></div>
         </div>

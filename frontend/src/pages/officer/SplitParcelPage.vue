@@ -93,7 +93,7 @@ async function save() {
   <main class="page">
     <div class="page-head">
       <div>
-        <div class="crumbs"><RouterLink to="/officer">Dashboard</RouterLink><Icon name="chevronRight" :size="12" /><RouterLink to="/officer/parcels">Parcels</RouterLink><Icon name="chevronRight" :size="12" />
+        <div class="crumbs"><RouterLink to="/officer">Dashboard</RouterLink><Icon name="chevronRight" :size="12" /><RouterLink to="/officer/parcels">Find parcel</RouterLink><Icon name="chevronRight" :size="12" />
           <RouterLink :to="`/officer/parcels/${id}`">Kitta {{ parcel?.kitta || '…' }}</RouterLink><Icon name="chevronRight" :size="12" />Split</div>
         <h1 class="page-title">Split parcel (kitta kaat){{ parcel ? ` — Kitta ${parcel.kitta}` : '' }}</h1>
         <p class="page-sub"><span class="tag">Split</span> The parent is retired and each child gets a new kitta number.</p>

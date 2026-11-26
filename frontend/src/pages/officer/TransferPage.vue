@@ -1,4 +1,5 @@
 <script setup>
+import { formatAdLong } from '../../utils/bs.js'
 import BsDateInput from '../../components/BsDateInput.vue'
 import BsDate from '../../components/BsDate.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -57,7 +58,7 @@ const checks = computed(() => {
       : { id: 'shares', status: 'fail', title: 'Shares must add up to exactly 1', detail: owners.value.length ? 'For example 1/2 + 1/2.' : 'Add the new owners.' },
     form.deed_date && lastDate.value && form.deed_date < lastDate.value
       ? { id: 'date', status: 'fail', title: 'Deed date is too early', detail: `The current owners hold the parcel since ${bsText(lastDate.value)}.` }
-      : { id: 'date', status: form.deed_date && form.deed_date <= today ? 'pass' : 'fail', title: 'Deed date', detail: form.deed_date ? `${bsText(form.deed_date)} (${form.deed_date} AD)` : 'Enter a valid deed date.' }
+      : { id: 'date', status: form.deed_date && form.deed_date <= today ? 'pass' : 'fail', title: 'Deed date', detail: form.deed_date ? `${bsText(form.deed_date)} (${formatAdLong(form.deed_date)} AD)` : 'Enter a valid deed date.' }
   ]
 })
 const ok = computed(() => checks.value.length && checks.value.every(c => c.status === 'pass'))
@@ -90,7 +91,7 @@ async function released() {
     <div class="page-head">
       <div>
         <div class="crumbs"><RouterLink to="/officer">Dashboard</RouterLink><Icon name="chevronRight" :size="12" />
-          <RouterLink to="/officer/parcels">Update parcel</RouterLink><Icon name="chevronRight" :size="12" />
+          <RouterLink to="/officer/parcels">Find parcel</RouterLink><Icon name="chevronRight" :size="12" />
           <RouterLink :to="`/officer/parcels/${id}`">Kitta {{ rec?.kitta || '…' }}</RouterLink><Icon name="chevronRight" :size="12" />Transfer ownership</div>
         <h1 class="page-title">Transfer ownership{{ rec ? ` — Kitta ${rec.kitta}` : '' }}</h1>
         <p v-if="rec" class="page-sub">Ward {{ rec.ward }} · PIN {{ rec.pin }} · {{ fmt(rec.area_m2) }} m² ({{ toRopani(rec.area_m2) }} ropani)</p>

@@ -20,6 +20,7 @@ const zoom = ref(HOME.zoom)
 const outlines = ref('hidden') // hidden | loading | shown | too_many | error
 const tip = ref({ show: false, x: 0, y: 0, text: '' })
 
+let resizer
 let map, bases, renderer, parcelsLayer, labelsLayer, selectedLayer, zoneLayer, featureLayer, drawLayer, resultsLayer
 let pinLayer
 let loadedBounds = null
@@ -265,6 +266,8 @@ onMounted(() => {
   })
   map.on('zoomend', () => { zoom.value = map.getZoom() })
   window.addEventListener('keydown', onKey)
+  resizer = new ResizeObserver(() => map.invalidateSize()) // redraw when the layout changes the map's size
+  resizer.observe(el.value)
   loadOutlines()
   if (link.parcel) selectParcel(link.parcel, { fly: !link.zoom })
 })
@@ -276,6 +279,7 @@ function updateLink() {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
+  resizer?.disconnect()
   map?.remove()
 })
 

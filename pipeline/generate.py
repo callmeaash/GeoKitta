@@ -423,7 +423,7 @@ class Generator:
         if land_use == "commercial" and self.rng.random() < 0.3:
             words = names.COMPANY_WORDS[self.rng.integers(len(names.COMPANY_WORDS))]
             kind = names.COMPANY_KINDS[self.rng.integers(len(names.COMPANY_KINDS))]
-            return [(self._singleton(f"{words} {kind} Pvt. Ltd. (demo)", "organisation", "O"), 1, 1)]
+            return [(self._singleton(f"{words} {kind} Pvt. Ltd.", "organisation", "O"), 1, 1)]
         r = self.rng.random()
         if r < settings.TRIPLE_SHARE:
             s = names.SURNAMES[self.rng.integers(len(names.SURNAMES))]
@@ -444,7 +444,7 @@ class Generator:
     # ----- transactions -----
     def txn(self, txn_type: str, parcel_id: int, when: date) -> int:
         tid = len(self.txns) + 1
-        office = "Survey Office (demo)" if txn_type in ("split", "boundary_update") else "Land Revenue Office (demo)"
+        office = "Survey Office" if txn_type in ("split", "boundary_update") else "Land Revenue Office"
         self.txns.append({"id": tid, "txn_type": txn_type, "parcel_id": parcel_id, "status": "approved",
                           "deed_date": when, "office": office})
         return tid
@@ -511,8 +511,8 @@ class Generator:
                 begin = self.rand_date(earliest, TODAY - timedelta(days=30))
                 if begin:
                     kind = str(self.rng.choice(["bank", "court", "ciaa", "government"], p=[0.7, 0.2, 0.05, 0.05]))
-                    who = {"bank": names.BANKS[self.rng.integers(len(names.BANKS))], "court": "District Court (demo)",
-                           "ciaa": "CIAA (demo)", "government": "Government of Nepal (demo)"}[kind]
+                    who = {"bank": names.BANKS[self.rng.integers(len(names.BANKS))], "court": "District Court",
+                           "ciaa": "CIAA", "government": "Government of Nepal"}[kind]
                     placed = self.txn("rokka", pid, begin)
                     end = begin + timedelta(days=int(self.rng.integers(180, 900))) if self.rng.random() < 0.4 else None
                     released = self.txn("fukuwa", pid, end) if end and end < TODAY else None

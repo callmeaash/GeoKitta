@@ -44,8 +44,8 @@ watch(q, () => {
   <main class="page">
     <div class="page-head">
       <div>
-        <div class="crumbs"><RouterLink to="/officer">Dashboard</RouterLink><Icon name="chevronRight" :size="12" />Update parcel</div>
-        <h1 class="page-title">Update parcel</h1>
+        <div class="crumbs"><RouterLink to="/officer">Dashboard</RouterLink><Icon name="chevronRight" :size="12" />Find parcel</div>
+        <h1 class="page-title">Find parcel</h1>
         <p class="page-sub">Find the registered parcel, open its record, then update the boundary, split it (kitta kaat) or correct its details.</p>
       </div>
       <div class="head-actions">

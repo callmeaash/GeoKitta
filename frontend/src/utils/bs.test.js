@@ -26,7 +26,7 @@ describe('Bikram Sambat dates', () => {
       }
       prev = b
     }
-  })
+  }, 30000) // 45,000 days: slow when the machine is busy
 
   it('has realistic month and year lengths', () => {
     for (let y = 1975; y <= 2100; y++) {

@@ -57,7 +57,7 @@ def test_rokka_blocks_transfer_until_fukuwa(client):
     pid, seller = parcel_with_one_owner(client.conn)
     buyer = two_other_owners(client.conn, seller)[0]
     hold = client.post(f"/api/officer/parcels/{pid}/rokka",
-                       json={"requested_by_type": "bank", "requested_by_name": "Test Demo Bank", "reason": "loan"})
+                       json={"requested_by_type": "bank", "requested_by_name": "Test Bank", "reason": "loan"})
     assert hold.status_code == 201
     body = {"deed_type": "rajinama", "deed_date": date.today().isoformat(),
             "owners": [{"owner_id": buyer, "share": "1"}]}

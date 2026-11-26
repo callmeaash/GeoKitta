@@ -31,7 +31,7 @@ def main(argv=None) -> int:
     create = sub.add_parser("create-officer")
     create.add_argument("username")
     create.add_argument("--name", required=True, help="full name")
-    create.add_argument("--office", default="Survey Office (demo)")
+    create.add_argument("--office", default="Survey Office")
     create.add_argument("--admin", action="store_true")
     sub.add_parser("set-password").add_argument("username")
     sub.add_parser("disable-officer").add_argument("username")

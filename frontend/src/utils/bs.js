@@ -124,6 +124,19 @@ export function formatBs(ad) {
   return b ? `${b.year}-${pad(b.month)}-${pad(b.day)}` : ''
 }
 
+/** "2026-11-13" → "28 Kartik 2083", for display; empty string when there is no date or it is outside the table. */
+export function formatBsLong(ad) {
+  if (!ad) return ''
+  const b = adToBs(String(ad).slice(0, 10))
+  return b ? `${b.day} ${BS_MONTHS[b.month - 1]} ${b.year}` : ''
+}
+
+/** "2026-11-13" → "13 Nov 2026", for display beside a BS date. */
+export function formatAdLong(ad) {
+  const [y, m, d] = String(ad).slice(0, 10).split('-').map(Number)
+  return `${d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`
+}
+
 /** "2083-07-27" or "2083/7/27" → { year, month, day }, or null if it is not a valid BS date. */
 export function parseBs(text) {
   const m = String(text).trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/)

@@ -17,7 +17,7 @@ import { store } from '../../store.js'
 
     <p class="note">
       Street maps © OpenStreetMap contributors; imagery © Esri and its partners (non-commercial use, with
-      attribution). Parcels, owners and records are synthetic.
+      attribution).
     </p>
   </div>
 </template>

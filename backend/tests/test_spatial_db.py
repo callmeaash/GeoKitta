@@ -1,4 +1,4 @@
-"""Linear quadtree against the real database: brute-force agreement and index updates (all changes rolled back)."""
+"""Linear quadtree against the real database: agreement with a check of every parcel, and index updates."""
 import random
 
 import pytest
@@ -7,7 +7,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.db import engine
 from app.spatial import quadkey as qk
-from app.spatial.bruteforce import BruteForceIndex
+from app.spatial.geometry import box_of, boxes_touch
 from app.spatial.index import QuadtreeIndex, index_parcel, load_polygons, unindex_parcel
 from app.spatial.projection import line_from_geojson
 from app.spatial.queries import identify, in_box, near_line
@@ -26,9 +26,28 @@ def conn():
     connection.close()
 
 
+class EveryParcel:
+    """Reference answer for the tests: the quadtree's interface, answered by checking every parcel's box."""
+
+    def __init__(self, polygons):
+        self._polygons = polygons
+        self._boxes = [(pid, box_of(p[0])) for pid, p in polygons.items()]
+        self.stats = {}
+
+    def candidates(self, box):
+        return self.candidates_many([box])
+
+    def candidates_many(self, boxes):
+        return {pid: b for pid, b in self._boxes if any(boxes_touch(b, box) for box in boxes)}
+
+    def polygons(self, ids):
+        return {pid: self._polygons[pid] for pid in ids}
+
+
 @pytest.fixture(scope="module")
 def brute(conn):
-    return BruteForceIndex.load(conn)
+    ids = conn.execute(text("SELECT id FROM parcels WHERE status = 'active'")).scalars().all()
+    return EveryParcel(load_polygons(conn, ids))
 
 
 @pytest.fixture(scope="module")

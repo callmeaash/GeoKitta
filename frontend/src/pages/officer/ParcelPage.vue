@@ -87,7 +87,7 @@ async function saveDetails() {
     <div class="page-head">
       <div>
         <div class="crumbs"><RouterLink to="/officer">Dashboard</RouterLink><Icon name="chevronRight" :size="12" />
-          <RouterLink to="/officer/parcels">Parcels</RouterLink><Icon name="chevronRight" :size="12" />{{ rec?.pin || '…' }}</div>
+          <RouterLink to="/officer/parcels">Find parcel</RouterLink><Icon name="chevronRight" :size="12" />{{ rec?.pin || '…' }}</div>
         <h1 class="page-title">{{ rec ? `Kitta ${rec.kitta} · Ward ${rec.ward}` : error ? 'Parcel' : 'Loading…' }}
           <span v-if="rec" class="status" :class="active ? 'st-green' : 'st-grey'">{{ label(rec.status) }}</span></h1>
         <p v-if="rec" class="page-sub">{{ rec.pin }} · Map sheet {{ rec.map_sheet }} · Kathmandu Metropolitan City</p>

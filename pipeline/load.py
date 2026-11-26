@@ -73,7 +73,7 @@ def run_load(engine: Engine, prep: Prepared, gen: Generated, reset: bool, run_de
 
         officer = conn.execute(text("""
             INSERT INTO officers (username, password_hash, full_name, office, is_admin, is_active)
-            VALUES (:u, '!', 'Data import (synthetic)', 'GeoKitta pipeline', false, false)
+            VALUES (:u, '!', 'Data import', 'GeoKitta pipeline', false, false)
             ON CONFLICT (username) DO UPDATE SET is_active = false
             RETURNING id"""), {"u": settings.PIPELINE_USERNAME}).scalar_one()
 

@@ -23,7 +23,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     lifespan=lifespan,
     title="GeoKitta API",
-    description="Cadastral information system for Kathmandu. Demonstration with synthetic data.",
+    description="Cadastral information system for Kathmandu Metropolitan City.",
     version="0.1.0",
 )
 

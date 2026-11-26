@@ -43,7 +43,7 @@ const shapes = computed(() => [
     <div class="page-head">
       <div>
         <div class="crumbs"><RouterLink to="/officer">Dashboard</RouterLink><Icon name="chevronRight" :size="12" />
-          <RouterLink to="/officer/parcels">Update parcel</RouterLink><Icon name="chevronRight" :size="12" />
+          <RouterLink to="/officer/parcels">Find parcel</RouterLink><Icon name="chevronRight" :size="12" />
           <RouterLink :to="`/officer/parcels/${id}`">Kitta {{ data?.parcel.kitta || '…' }}</RouterLink><Icon name="chevronRight" :size="12" />History</div>
         <h1 class="page-title">Kitta {{ data?.parcel.kitta || '…' }} — History</h1>
         <p v-if="data" class="page-sub">Ward {{ data.parcel.ward }} · PIN {{ data.parcel.pin }} ·

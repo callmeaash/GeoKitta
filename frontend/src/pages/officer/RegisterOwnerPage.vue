@@ -133,8 +133,7 @@ const reasons = s => [s.likely_duplicate ? 'Likely the same owner' : null, s.sam
               <BsDateInput id="dob" v-model="form.date_of_birth" min="1918-04-13" :max="todayAd()" /></div>
           </template>
           <div class="field"><label for="cit">{{ individual ? 'Citizenship No.' : 'Registration No.' }}</label>
-            <input id="cit" v-model="form.citizenship_no" type="text" class="num" placeholder="e.g. 27-01-74-05512">
-            <span class="hint">Fictional numbers only in this demo</span></div>
+            <input id="cit" v-model="form.citizenship_no" type="text" class="num" placeholder="e.g. 27-01-74-05512"></div>
           <div class="field"><label for="district">District</label>
             <select id="district" v-model.number="form.district_code">
               <option v-for="d in DISTRICT_OPTIONS" :key="d.code" :value="d.code">{{ d.name }}</option>

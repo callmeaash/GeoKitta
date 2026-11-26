@@ -111,7 +111,6 @@ The spatial index lives in `backend/app/spatial/`. Each parcel is stored under t
 ```
 cd backend
 ..\.venv\Scripts\python -m app.spatial.reindex    # rebuild the index for all active parcels
-..\.venv\Scripts\python -m app.spatial.evaluate   # quadtree vs brute-force loop at 200 / 10,000 / 50,000 / all parcels
 ```
 
 ## Evaluation
@@ -119,15 +118,12 @@ cd backend
 Each command writes its results to `data/evaluation/` (run from `backend/`):
 
 ```
-..\.venv\Scripts\python -m app.spatial.evaluate   # linear quadtree vs brute-force loop at 200 / 10,000 / 50,000 / all parcels
 ..\.venv\Scripts\python -m app.search.evaluate    # Levenshtein pairs, owner search, duplicate warning, place search
 ..\.venv\Scripts\python -m app.defect_check       # city-wide scan compared with the planted defects (about 4 min)
 ```
 
-Report charts: `python scripts/eval_charts.py OUT_DIR` (needs matplotlib, which the project itself does not use).
-
 Results on the full city (148,169 parcels):
-- **Quadtree:** a click reads about 14 index rows in about 2 ms, against 140 ms for the brute-force loop. Results were identical at every size.
+- **Quadtree:** a click reads about 14 index rows and takes about 5 ms; the tests check its results against a check of every parcel.
 - **Owner search:** all 200 planted near-duplicates were flagged, and 1 of 500 distinct owners was flagged.
 - **Place search:** 294 of 300 misspelled places were found, and 0 of 300 random strings returned a result.
 - **Validation:** every planted defect was caught: 12/12 overlaps, 1/1 plus-sign cross, 10/10 slivers and 25/25 area mismatches.

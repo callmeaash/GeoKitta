@@ -98,7 +98,7 @@ async function save(accept = false) {
   <main class="page">
     <div class="page-head">
       <div>
-        <div class="crumbs"><RouterLink to="/officer">Dashboard</RouterLink><Icon name="chevronRight" :size="12" /><RouterLink to="/officer/parcels">Parcels</RouterLink><Icon name="chevronRight" :size="12" />
+        <div class="crumbs"><RouterLink to="/officer">Dashboard</RouterLink><Icon name="chevronRight" :size="12" /><RouterLink to="/officer/parcels">Find parcel</RouterLink><Icon name="chevronRight" :size="12" />
           <RouterLink :to="`/officer/parcels/${id}`">Kitta {{ parcel?.kitta || '…' }}</RouterLink><Icon name="chevronRight" :size="12" />Update boundary</div>
         <h1 class="page-title">Update boundary{{ parcel ? ` — Kitta ${parcel.kitta}` : '' }}</h1>
         <p class="page-sub"><span class="tag">Boundary update</span> The old boundary is kept in the parcel's history.</p>

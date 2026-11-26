@@ -82,8 +82,6 @@ async function submit() {
           {{ busy ? 'Signing in…' : 'Sign in' }}
         </button>
         <div class="login-back"><RouterLink class="link" to="/"><Icon name="arrowLeft" :size="16" />Back to public map</RouterLink></div>
-        <div class="login-note"><Icon name="info" :size="16" />
-          <span>Demonstration system — synthetic data only. Not an official government service.</span></div>
       </form>
     </div>
   </div>

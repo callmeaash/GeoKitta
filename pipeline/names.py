@@ -43,5 +43,5 @@ VARIANTS = {
 COMPANY_WORDS = ["Himal", "Kanchan", "Sagun", "Shikhar", "Samriddhi", "Pragati", "Unnati", "Saptarangi", "Nilgiri",
                  "Gaurishankar", "Shubha", "Navaratna"]
 COMPANY_KINDS = ["Traders", "Builders", "Housing", "Enterprises", "Suppliers", "Holdings"]
-BANKS = ["Nilgiri Demo Bank", "Shikhar Demo Bank", "Kanchan Demo Bank", "Pragati Demo Finance",
-         "Unnati Demo Cooperative"]
+BANKS = ["Nilgiri Bank", "Shikhar Bank", "Kanchan Bank", "Pragati Finance",
+         "Unnati Cooperative"]

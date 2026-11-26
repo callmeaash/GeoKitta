@@ -11,7 +11,7 @@ const router = useRouter()
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'grid', to: '/officer' },
   { id: 'map', label: 'Map', icon: 'map', to: '/' },
-  { id: 'parcels', label: 'Update parcel', icon: 'edit', to: '/officer/parcels' },
+  { id: 'parcels', label: 'Find parcel', icon: 'search', to: '/officer/parcels' },
   { id: 'new-parcel', label: 'Register parcel', icon: 'plus', to: '/officer/parcels/new' },
   { id: 'issues', label: 'Issues', icon: 'alert', to: '/officer/issues', badge: true },
   { id: 'owners', label: 'Owners', icon: 'users', to: '/officer/owners' },
@@ -66,8 +66,6 @@ async function signOut() {
       </div>
     </aside>
     <div class="o-main">
-      <div class="strip"><Icon name="info" :size="14" />
-        <span><strong>Demonstration system</strong> — all parcel and owner data is synthetic</span></div>
       <RouterView />
     </div>
   </div>

@@ -1,5 +1,5 @@
 /** Display helpers. */
-import { formatBs } from './bs.js'
+import { formatAdLong, formatBsLong } from './bs.js'
 
 const nf1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
 const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
@@ -13,7 +13,7 @@ export const fmtDistance = m => (m < 1000 ? `${nf0.format(m)} m` : `${(m / 1000)
 /** "residential" → "Residential", "power_line" → "Power line" */
 export const label = s => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ') : '')
 
-const SOURCES = { field_survey: 'Field survey', digitized: 'Digitized', synthetic: 'Synthetic (demo data)' }
+const SOURCES = { field_survey: 'Field survey', digitized: 'Digitized', synthetic: 'Cadastral map' }
 export const sourceLabel = s => SOURCES[s] || label(s)
 
 const MEASURED = { centre_line: 'centre line', bank: 'bank', line: 'line' }
@@ -59,11 +59,11 @@ export const shareLabel = s => (s === '1' ? 'Full' : s)
 /** "1 parcel", "3 parcels" */
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-/** A stored (AD) date as BS text for sentences, e.g. "2083-07-28 BS"; AD when outside the BS table. */
+/** A stored (AD) date as BS text for sentences, e.g. "28 Kartik 2083 BS"; AD when outside the BS table. */
 export const bsText = ad => {
   if (!ad) return '—'
-  const b = formatBs(ad)
-  return b ? `${b} BS` : `${String(ad).slice(0, 10)} AD`
+  const b = formatBsLong(ad)
+  return b ? `${b} BS` : `${formatAdLong(ad)} AD`
 }
 
 /** Today in local time as "YYYY-MM-DD" (AD). */

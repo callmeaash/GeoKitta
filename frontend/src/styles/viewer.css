@@ -44,7 +44,7 @@
 
 /* Phones and narrow windows: full-screen map, tools along the bottom, the panel as a sheet above them */
 @media (max-width: 760px) {
-  .app { grid-template-rows: 56px 24px 1fr; }
+  .app { grid-template-rows: 56px 1fr; }
   .topbar { gap: 10px; padding: 0 10px; }
   .brand { min-width: 0; }
   .brand-name, .brand-sub, .top-actions .label-text { display: none; }

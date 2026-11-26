@@ -1,4 +1,5 @@
 <script setup>
+import { formatAdLong } from '../../utils/bs.js'
 import BsDate from '../../components/BsDate.vue'
 import { computed, onMounted, ref } from 'vue'
 import { request } from '../../api.js'
@@ -13,7 +14,7 @@ const today = todayAd()
 const firstName = computed(() => auth.officer?.full_name.split(' ')[0] || '')
 
 const ACTIONS = {
-  login: 'Signed in', owner_registered: 'Registered owner', pipeline_import: 'Imported demo data',
+  login: 'Signed in', owner_registered: 'Registered owner', pipeline_import: 'Imported parcel data',
   parcel_registered: 'Registered parcel', boundary_updated: 'Updated boundary', parcel_split: 'Split parcel',
   details_updated: 'Corrected details of', ownership_transferred: 'Transferred', rokka_placed: 'Placed rokka on',
   rokka_released: 'Released rokka on', issue_reviewed: 'Reviewed an issue'
@@ -39,7 +40,7 @@ onMounted(async () => {
     <div class="page-head">
       <div>
         <h1 class="page-title">Namaste, {{ firstName }}</h1>
-        <p class="page-sub"><Icon name="calendar" :size="15" />{{ bsText(today) }} <span class="muted">({{ today }} AD)</span> · {{ auth.officer?.office || 'Officer' }}
+        <p class="page-sub"><Icon name="calendar" :size="15" />{{ bsText(today) }} <span class="muted">({{ formatAdLong(today) }} AD)</span> · {{ auth.officer?.office || 'Officer' }}
           · Kathmandu Metropolitan City</p>
       </div>
       <div class="head-actions">
@@ -65,7 +66,7 @@ onMounted(async () => {
     <div class="quick">
       <RouterLink to="/officer/parcels/new"><span class="qi"><Icon name="plus" /></span><span>Register parcel<small>From survey coordinates</small></span></RouterLink>
       <RouterLink to="/officer/owners/new"><span class="qi"><Icon name="userPlus" /></span><span>Register owner<small>With duplicate check</small></span></RouterLink>
-      <RouterLink to="/officer/parcels"><span class="qi"><Icon name="edit" /></span><span>Update parcel<small>Boundary, split or details</small></span></RouterLink>
+      <RouterLink to="/officer/parcels"><span class="qi"><Icon name="edit" /></span><span>Find parcel<small>Then update, split or correct</small></span></RouterLink>
       <RouterLink to="/?tab=buffer"><span class="qi"><Icon name="buffer" /></span><span>Setback search<small>Roads and rivers</small></span></RouterLink>
     </div>
 

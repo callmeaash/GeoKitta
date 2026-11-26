@@ -9,7 +9,7 @@ const officers = ref([])
 const error = ref('')
 const message = ref('')
 const dialog = ref(null) // { kind: 'add' } | { kind: 'password', officer }
-const form = reactive({ username: '', full_name: '', office: 'Survey Office (demo)', is_admin: false, password: '' })
+const form = reactive({ username: '', full_name: '', office: 'Survey Office', is_admin: false, password: '' })
 const formError = ref('')
 const busy = ref(false)
 
@@ -28,7 +28,7 @@ async function load() {
 onMounted(load)
 
 function openAdd() {
-  Object.assign(form, { username: '', full_name: '', office: 'Survey Office (demo)', is_admin: false, password: '' })
+  Object.assign(form, { username: '', full_name: '', office: 'Survey Office', is_admin: false, password: '' })
   formError.value = ''
   dialog.value = { kind: 'add' }
 }
