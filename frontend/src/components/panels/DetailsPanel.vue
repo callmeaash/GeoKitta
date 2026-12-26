@@ -5,7 +5,6 @@ import { toRopani } from '../../utils/area.js'
 import { auth } from '../../auth.js'
 import Icon from '../Icon.vue'
 import OwnershipCard from '../OwnershipCard.vue'
-import StatsNote from '../StatsNote.vue'
 
 function nearby() {
   const d = store.details
@@ -87,7 +86,6 @@ const setbackText = s => `${fmt(s.distance_m)} m from the ${measuredFrom(s.measu
             <Icon name="split" :size="16" /> Split parcel (kitta kaat)</RouterLink>
         </div>
       </div>
-      <StatsNote :stats="store.identifyStats" />
     </div>
   </div>
 

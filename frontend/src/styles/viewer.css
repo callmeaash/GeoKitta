@@ -30,10 +30,6 @@
 .panel { position: relative; }
 .sheet-close { display: none; }
 .back { margin: 0 0 10px; font-size: 13px; }
-.stats-note {
-  margin: 16px 0 0; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--color-bg);
-  font-size: 11.5px; color: var(--color-muted); font-variant-numeric: tabular-nums;
-}
 .pick-row { display: flex; gap: 8px; align-items: center; }
 .pick-row .input-like { flex: 1; min-width: 0; overflow: hidden; }
 .pick-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

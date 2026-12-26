@@ -387,7 +387,7 @@ def _check_split(db: Session, parent_id: int, req: SplitRequest) -> tuple[list[P
     hits = sorted({o.kitta for r in reports for o in r.overlaps})
     checks.append(Check("neighbours", FAIL if hits else PASS,
                         "Children overlap neighbouring parcels" if hits else "No overlap with neighbouring parcels",
-                        f"Kitta {', '.join(map(str, hits))}." if hits else "Checked with the linear quadtree."))
+                        f"Kitta {', '.join(map(str, hits))}." if hits else "Checked against the neighbouring parcels."))
     return children, reports, checks
 
 

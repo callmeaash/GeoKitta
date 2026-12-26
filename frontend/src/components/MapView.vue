@@ -85,13 +85,13 @@ function drawLabels() {
   })
 }
 
-/* ---------- Click to identify (linear quadtree on the server) ---------- */
+/* ---------- Click to identify ---------- */
 
 async function identifyAt(latlng) {
   const tolerance = Math.min(25, Math.max(0.5, CLICK_PX * metresPerPixel(latlng.lat, map.getZoom())))
   try {
     const res = await api.at(latlng.lat, latlng.lng, tolerance.toFixed(2))
-    if (res.parcel) await selectParcel(res.parcel.id, { stats: res.stats })
+    if (res.parcel) await selectParcel(res.parcel.id)
     else {
       selectParcel(null)
       toast('No parcel here')

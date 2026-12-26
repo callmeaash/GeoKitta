@@ -66,6 +66,8 @@ def test_input_conversion():
         polygon_from_points([[85.3, 27.7], [85.31, 27.7], [85.31, 27.71]], "utm")  # lat/lng given as UTM
     with pytest.raises(InputError):
         polygon_from_points([[1, 2], [3, 4]], "utm")
+    with pytest.raises(InputError, match="outside Kathmandu"):
+        polygon_from_points([[85.0, 27.5], [85.0001, 27.5], [85.0001, 27.5001]], "wgs84")  # far outside KMC
 
 
 # ---------- planted defects in the loaded data ----------

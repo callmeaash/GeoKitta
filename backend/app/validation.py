@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.spatial.geometry import Point, Polygon, box_of, interiors_overlap, perimeter, polygon_area, ring_problem
 from app.spatial.index import QuadtreeIndex
 from app.spatial.projection import to_utm, to_wgs
+from app.spatial.quadkey import OutsideRootError, check_inside
 
 AREA_TOLERANCE = 0.05  # boundary area may differ from the registered area by 5%; the planted mismatches are 8-20%
 SLIVER_WIDTH_M = 1.0  # mean width 2A/P below this is a sliver (a 0.35 m strip has about 0.35 m)
@@ -82,7 +83,12 @@ def polygon_from_points(points: list[list[float]], crs: str) -> Polygon:
     lonlat = [(round(x, 7), round(y, 7)) for x, y in lonlat]  # storage precision, about 1 cm
     if lonlat[0] != lonlat[-1]:
         lonlat.append(lonlat[0])  # close the ring
-    return [[to_utm(x, y) for x, y in lonlat]]
+    ring = [to_utm(x, y) for x, y in lonlat]
+    try:
+        check_inside(box_of(ring))  # the index covers KMC only
+    except OutsideRootError:
+        raise InputError("the boundary is outside Kathmandu Metropolitan City") from None
+    return [ring]
 
 
 def to_geojson(polygon: Polygon) -> dict:

@@ -10,7 +10,6 @@ export const store = reactive({
   details: null,
   detailsLoading: false,
   detailsError: null,
-  identifyStats: null, // how the quadtree found the clicked parcel
 
   layers: { base: 'light', parcels: true, labels: true, zones: true },
 
@@ -42,9 +41,8 @@ export function setTab(tab) {
   store.sheetOpen = true
 }
 
-export async function selectParcel(id, { fly = false, stats = null } = {}) {
+export async function selectParcel(id, { fly = false } = {}) {
   store.tab = 'details'
-  store.identifyStats = stats
   store.sheetOpen = id != null
   store.selectedId = id
   store.detailsError = null

@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { clearResults, selectParcel, store } from '../store.js'
 import { download, fmt, label, toCsv } from '../utils/format.js'
 import Icon from './Icon.vue'
-import StatsNote from './StatsNote.vue'
 
 const props = defineProps({ results: { type: Object, required: true } })
 const list = computed(() => props.results.list)
@@ -35,6 +34,5 @@ function exportCsv() {
       </button>
       <button class="btn btn-ghost btn-sm" @click="clearResults()">Clear</button>
     </div>
-    <StatsNote :stats="list.stats" />
   </div>
 </template>
