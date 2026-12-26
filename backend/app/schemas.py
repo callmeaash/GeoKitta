@@ -7,7 +7,7 @@ LonLat = tuple[float, float]
 
 
 class LookupStats(BaseModel):
-    """How the spatial index answered a query (shown under the results)."""
+    """How the linear quadtree answered a query (shown in the demo and the report)."""
 
     cells: int = 0
     rows_read: int = 0
